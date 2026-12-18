@@ -6,6 +6,14 @@ A test rig that measures how straight a boccia ball rolls and estimates how far 
 
 ![Rig layout](docs/images/layout.png)
 
+## Open the live versions
+
+- [3D rig layout](https://claude.ai/artifact/6zE6QtYMmUku5uN1G1cdyT): interactive model and rolling simulation
+- [Wiring diagram](https://claude.ai/artifact/NPKQid68H48Xvsiabu1VZE): pin table, receiver circuit, and power-up steps
+- [Bill of materials](https://claude.ai/artifact/AjQ4fZdN9XAV29LovhkqCY): editable spreadsheet
+
+These open only for people the owner has shared them with. They may be newer than the copies in this repository, which anyone can download.
+
 ## Contents
 
 | File | Purpose |
