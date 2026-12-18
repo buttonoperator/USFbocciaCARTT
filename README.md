@@ -6,13 +6,11 @@ A test rig that measures how straight a boccia ball rolls and estimates how far 
 
 ![Rig layout](docs/images/layout.png)
 
-## Open the live versions
+## Open in a browser
 
-- [3D rig layout](https://claude.ai/artifact/6zE6QtYMmUku5uN1G1cdyT): interactive model and rolling simulation
-- [Wiring diagram](https://claude.ai/artifact/NPKQid68H48Xvsiabu1VZE): pin table, receiver circuit, and power-up steps
-- [Bill of materials](https://claude.ai/artifact/AjQ4fZdN9XAV29LovhkqCY): editable spreadsheet
-
-These open only for people the owner has shared them with. They may be newer than the copies in this repository, which anyone can download.
+- [3D rig layout](https://buttonoperator.github.io/USFbocciaCARTT/layout.html): interactive model and rolling simulation
+- [Wiring diagram](https://buttonoperator.github.io/USFbocciaCARTT/wiring.html): pin table, receiver circuit, and power-up steps
+- [Bill of materials](hardware/bill-of-materials.csv): parts table. The [editable spreadsheet](https://claude.ai/artifact/AjQ4fZdN9XAV29LovhkqCY) opens only for people it is shared with
 
 ## Contents
 
@@ -23,7 +21,7 @@ These open only for people the owner has shared them with. They may be newer tha
 | [hardware/bill-of-materials.csv](hardware/bill-of-materials.csv) | Parts, quantities, prices, and sources |
 | [tools/make_wiring.py](tools/make_wiring.py) | Generates `docs/wiring.html`. Edit this script, not the generated page |
 
-GitHub shows `.html` files as code. To use the pages, download the repository and open them in a browser. The 3D view needs an internet connection.
+GitHub shows `.html` files as code, so use the browser links above. To work offline, download the repository and open the files directly; the 3D view still needs an internet connection.
 
 ## Sensors
 
