@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boccia test rig layout</title>
+<meta name="claude:search" content="Interactive 3D layout model of a boccia ball balance test rig: ramp, break-beam gates, 2 m by 1 m pad, overhead camera and load-cell tray. Orbit the rig, select a part, slide the end beam, pick a target distance, change release height, ball offset, aim and floor tilt, then roll a flipped pair of balls. Also has dimensioned plan and side drawings. Green court colours; a CAD-style viewer and rolling simulator.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1512);--ink:light-dark(#10201a,#eef5f1);--soft:light-dark(#50625a,#a9bbb2);--line:light-dark(#cfdbd5,#2c3d35);--panel:light-dark(#f1f6f3,#14211c);--court:light-dark(#0b6e4c,#0a5a3f);--red:light-dark(#c8202b,#ff6a6f);--blue:light-dark(#1b46b8,#8fb0ff);--sky:light-dark(#dfe9e4,#1a2822)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.1;margin:0;font-weight:800}h1{font-size:clamp(26px,4vw,36px)}h2{font-size:clamp(22px,3vw,30px)}p{margin:.5em 0;max-width:68ch}
+.band{padding:clamp(24px,4vw,48px) max(4vw,16px)}.in{max-width:1240px;margin:auto}
+button{font:600 15px/1 Figtree,system-ui,sans-serif;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}button.go{background:var(--red);border-color:var(--red);color:light-dark(#fff,#1a0506)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.scroll{overflow-x:auto}small{font-size:13.5px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap"></head><body>
+<style>
+header{background:var(--court);color:#fff;padding:16px max(4vw,16px)}header p{margin:.3em 0 0}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 340px;border-bottom:1px solid var(--line)}
+#view{position:relative;height:100%;min-height:640px;background:var(--sky);overflow:hidden;touch-action:pan-y}
+#view canvas{display:block;position:absolute;inset:0}
+.tag{position:absolute;left:0;top:0;min-height:0;padding:5px 9px;font-size:13.5px;border-radius:6px;white-space:nowrap;border-color:var(--soft);z-index:1}
+.tag[aria-pressed=true]{z-index:2}
+.bar{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:6px;z-index:3;pointer-events:none}.bar button{pointer-events:auto}
+#ctl{padding:16px;background:var(--panel);display:grid;gap:10px;align-content:start}
+#ctl label{display:grid;grid-template-columns:1fr auto;font-weight:600;font-size:15px}#ctl output{font-variant-numeric:tabular-nums}
+#ctl input{grid-column:1/-1;width:100%;height:30px;margin:0;accent-color:var(--court)}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-top:1px solid var(--line);padding-top:10px}.res b{display:block;font-size:24px;line-height:1.15;font-variant-numeric:tabular-nums}
+#info{min-height:96px;border-top:1px solid var(--line);padding-top:10px;font-size:15px}#info b{display:block}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}#view{height:62vh;min-height:420px}}
+@media(max-width:560px){.tag i{display:none}}.tag i{font-style:normal}
+.pre{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.pre small{grid-column:1/-1}.pre button{padding:0 4px}
+</style>
+<header><div class="in"><h1>Boccia test rig layout</h1><p>Concept for review. Ramp size is estimated from match video; nothing here has been measured yet.</p></div></header>
+<main><div class="app"><div id="view" aria-label="3D model of the test rig"><p id="wait" style="padding:16px">Loading the 3D model. The dimensioned drawings below work without it.</p>
+<div class="bar"><button id="v3">3D</button><button id="vt">Top</button><button id="vs">Side</button><button id="vc">Camera view</button><button id="fov" aria-pressed="true">Field of view</button></div></div>
+<div id="ctl"><button class="go" id="roll">Roll the flipped pair</button>
+<div class="pre" role="group" aria-label="Target distance"><small>Set release height for a target at</small><button data-t="2">2 m</button><button data-t="3">3 m</button><button data-t="5">5 m</button><button data-t="8">8 m</button></div>
+<label for="h">Release height<output id="oh"></output><input id="h" type="range" min="0.1" max="1.5" step="0.01" value="0.42"></label>
+<label for="e">End beam position<output id="oe"></output><input id="e" type="range" min="600" max="1900" step="100" value="1900"></label>
+<label for="d">Ball offset<output id="od"></output><input id="d" type="range" min="0" max="1" step="0.05" value="0.2"></label>
+<label for="a">Ramp aim error<output id="oa"></output><input id="a" type="range" min="-1" max="1" step="0.05" value="0.2"></label>
+<label for="f">Floor side tilt<output id="of"></output><input id="f" type="range" min="-0.3" max="0.3" step="0.01" value="0.05"></label>
+<label for="s">Spin at ramp exit<output id="os"></output><input id="s" type="range" min="0" max="100" step="5" value="50"></label>
+<button id="ex" aria-pressed="false">Sideways paths at true scale</button>
+<div class="res"><div><small>Caused by the ball</small><b id="r1" style="color:var(--red)"></b></div><div><small>Caused by ramp and floor</small><b id="r2" style="color:var(--blue)"></b></div><div><small>Red ball leaves lane at</small><b id="r5"></b></div><div><small>Blue ball leaves lane at</small><b id="r6"></b></div><div><small>Speed leaving ramp</small><b id="r3"></b></div><div><small>Ball stops at about</small><b id="r7"></b></div><div><small>Reaches end beam after</small><b id="r8"></b></div><div><small>Skid before true roll</small><b id="r4"></b></div></div>
+<div id="info" aria-live="polite"></div></div></div>
+
+<section class="band"><div class="in"><h2>Dimensions</h2><p>All values in millimetres. The pad surface is the height datum, and the ramp lip is the downrange datum.</p>
+<div class="scroll"><svg id="plan" viewBox="-1050 -870 3550 2230" style="min-width:820px;width:100%" role="img" aria-label="Plan view with dimensions"></svg></div>
+<div class="scroll"><svg id="side" viewBox="-1050 -2230 3550 2560" style="min-width:820px;width:100%" role="img" aria-label="Side view with dimensions"></svg></div></div></section>
+
+<style>.two{display:grid;grid-template-columns:1fr 1fr;gap:32px}.two li{margin:.5em 0}.two ul{padding-left:1.2em;margin:.6em 0}@media(max-width:720px){.two{grid-template-columns:1fr}}</style>
+<section class="band" style="background:var(--panel)"><div class="in two"><div><h2>Measure before ordering</h2><ul>
+<li>Ramp height, channel width, rail height and foot radius. The model uses 1,900, 100, 60 and 350 mm.</li>
+<li>Release height for the 5 m target shot.</li>
+<li>Height of the ramp lip above the floor. A step onto the pad would disturb every roll.</li>
+<li>Field of view of the chosen camera in its 240 fps mode. The model assumes 66° along the pad.</li>
+<li>Space the athlete's chair and ramp operator need beside the ramp.</li></ul></div>
+<div><h2>How the simulation works</h2><ul>
+<li>Rigid ball, 275 g, 43 mm radius. Boccia balls are soft, so real results will differ.</li>
+<li>Assumed sliding friction 0.40 and rolling resistance 0.05. Neither has been measured.</li>
+<li>The ball's offset is taken as acting only once it rolls without slipping.</li>
+<li>Both directions are rolled with the same aim and tilt. Half the difference is the ball. The average is the ramp and floor.</li>
+<li>During a roll, a lane laser switches off in the model once the ball has crossed it.</li>
+<li>The rings mark where each ball breaks a lane laser, with its center 12 mm from the centerline. The lasers sit 55 mm out because the ramp channel is assumed to be 100 mm wide.</li>
+<li>Stopping distance and the target buttons depend on the assumed friction. A surface with twice the rolling resistance roughly halves the distance. Use them to plan tests, not as a drop height chart.</li>
+<li>Roll-to-roll scatter is not included.</li></ul></div></div></section></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),G=9.81,R=.043,RF=.35,TH=82*Math.PI/180,TOP=1.9,MS=.4,MR=.05,CAM=1.9;
+// ---- parts: x downrange, y up, z right
+const P=[
+['Ramp',[-.5,1.45,0],'Athletes\' own ramp, unmodified. It stands on a platform level with the pad so the lip meets the surface without a step.',[-.4,.9,0],2.6],
+['Start beam',null,'Break-beam on a clip that slides along the rails to the release height. The resting ball blocks it; the timer starts when it clears.',null,.9],
+['Exit speed gate',[.1,.1,.1],'Measures initial speed. Two break-beams 100 mm apart at ball-centre height (43 mm). Speed = 100 mm ÷ time between them. Mount both on one rigid bracket, because a 1 mm spacing error is a 1% speed error.',[.1,.04,0],.9],
+['Test pad',[1.45,.0,.42],'2 m × 1 m Taraflex on a stiff base with six levelling feet. Corner markers give the camera its scale.',[1,0,0],2.6],
+['Lane lasers',[1.25,.05,-.055],'Detect where the ball strays. One laser runs the full pad length on each side, 55 mm from the centerline and 43 mm high, to a light receiver behind the backstop. The ball breaks a beam when its center is 12 mm off target. Drawn yellow so they stand out. Fix them to the pad, not the ramp.',[1,.04,0],1.9],
+['Overhead camera',[1,1.97,0],'Main measurement. 1,900 mm above the pad, 240 fps, about 1.3 mm per pixel. Calibrate at ball-centre height, not on the pad surface.',[1,1.7,0],1.5],
+['Balance tray',[.35,.1,1.0],'Three load cells under a ball cup, kept off the pad. Measures the balance point directly, to check the rolling result.',[.35,.03,1.0],.8],
+['Controller',[-.25,.1,.72],'Microcontroller reads the four timing beams, both lane lasers and the load cells, then sends timestamps to a laptop.',[-.25,0,.72],.8],
+['Backstop',[2.16,.12,-.3],'Foam stop clear of the measured length.',[2.16,0,0],1.2],
+['End beam (slides)',[1.9,.06,.56],'Slides along rails on both pad edges and locks every 100 mm from 600 to 1,900 mm. Arms reach in over the pad, so nothing lies in the ball\'s path. Set it past the point where the ball strays but before it stops, and enter the position in the software. Posts stay 400 mm apart to suit the sensor range.',[1.9,.04,0],1.3]];
+// ---- ball-centre path on ramp, s = arc length back from lip
+const ra=RF-R,arc=ra*TH;
+const ramp=s=>s<arc?[-ra*Math.sin(s/ra),RF-ra*Math.cos(s/ra),s/ra]:[-ra*Math.sin(TH)-(s-arc)*Math.cos(TH),RF-ra*Math.cos(TH)+(s-arc)*Math.sin(TH),TH];
+const sAt=h=>{let a=0,b=3;for(let i=0;i<40;i++){const m=(a+b)/2;ramp(m)[1]-R<h?a=m:b=m}return a};
+function sim(h,d,aim,tilt,f){ // d in m (signed), angles rad
+ const v0=Math.sqrt(2*G*h/(1+.4*f*f)),vr=v0*(5+2*f)/7,o=[],dt=.001;let x=0,y=0,vx=v0*Math.cos(aim),vy=v0*Math.sin(aim),t=0,skid=null;
+ while(x<2.08&&t<6){const v=Math.hypot(vx,vy),sl=v>vr&&skid===null;if(!sl&&skid===null)skid=x;
+  const mu=sl?MS:MR,lat=sl?G*Math.sin(tilt):5/7*G*Math.sin(tilt)+5*G*d/(7*R);
+  if(!sl&&v<.05)break;
+  vx-=(mu*G*vx/v+lat*vy/v*0)*dt;vy+=(lat-mu*G*vy/v)*dt;x+=vx*dt;y+=vy*dt;t+=dt;o.push([x,y,t])}
+ return{o,v0,skid:skid??x}}
+const yEnd=r=>{const q=r.o.find(p=>p[0]>=2)||r.o[r.o.length-1];return q[1]*1000};
+const stray=r=>r.o.find(p=>p[0]<=2&&Math.abs(p[1])>=.012);window.__sim=sim;
+let S,A,B,three=null,play=null,ex=1,sel=-1;
+const fmt=(v,n=1)=>(v<0?'−':'')+Math.abs(v).toFixed(n);
+function info(){const p=P[sel];$('info').innerHTML=p?`<b>${sel+1}. ${p[0]}</b>${p[2]}`:'<b>Select a part in the model</b>Drag to orbit, scroll or pinch to zoom. The red and blue balls are the same ball rolled twice, with its marked side first on the right and then on the left.'}
+function calc(){const v=i=>+$(i).value,r=Math.PI/180;S={h:v('h'),d:v('d')/1000,a:v('a')*r,t:v('f')*r,f:v('s')/100,e:v('e')};
+ const q=(5+2*S.f)/7,K=(1-q*q)/(2*MS*G)+q*q/(2*MR*G);$('oe').value=S.e.toLocaleString('en-US')+' mm';$('pe').innerHTML=planEnd(S.e);$('se').innerHTML=sideEnd(S.e);
+ $('oh').value=Math.round(S.h*1000)+' mm';$('od').value=v('d').toFixed(2)+' mm';$('oa').value=fmt(v('a'),2)+'°';$('of').value=fmt(v('f'),2)+'°';$('os').value=v('s')+'%';
+ A=sim(S.h,S.d,S.a,S.t,S.f);B=sim(S.h,-S.d,S.a,S.t,S.f);const a=yEnd(A),b=yEnd(B);
+ $('r1').textContent='±'+Math.abs((a-b)/2).toFixed(1)+' mm';$('r2').textContent=fmt((a+b)/2)+' mm';$('r3').textContent=A.v0.toFixed(2)+' m/s';$('r4').textContent=Math.round(A.skid*1000)+' mm';
+ for(const[i,q]of[['r5',A],['r6',B]]){const p=stray(q);$(i).textContent=p?Math.round(p[0]*1000).toLocaleString('en-US')+' mm':'Stays in lane'}
+ const z=A.o.find(p=>p[0]>=S.e/1000);$('r7').textContent=(K*A.v0**2).toFixed(1)+' m';$('r8').textContent=z?z[2].toFixed(2)+' s':'Never: move it closer';$('r8').style.color=z?'':'var(--red)';
+ three&&three.paths()}
+// ---- drawings
+const T=(x,y,s,c='')=>`<text x="${x}" y="${y}" font-size="46" text-anchor="middle" fill="var(--ink)" ${c}>${s}</text>`;
+const D=(x1,x2,y,s,e=0)=>`<path d="M${x1} ${y-25}v50M${x2} ${y-25}v50M${x1} ${y}H${x2}" stroke="var(--soft)" stroke-width="4" fill="none"/>${T((x1+x2)/2+e,y-18,s)}`;
+const V=(y1,y2,x,s)=>`<path d="M${x-25} ${y1}h50M${x-25} ${y2}h50M${x} ${y1}V${y2}" stroke="var(--soft)" stroke-width="4"/><text font-size="46" text-anchor="middle" fill="var(--ink)" transform="translate(${x-20} ${(y1+y2)/2}) rotate(-90)">${s}</text>`;
+const Q=(x,y,w,h,f,s='none')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" stroke="${s}" stroke-width="5"/>`,L=(d,c,w=8,o='')=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" ${o}/>`;
+const W='light-dark(#6b4a33,#a47a59)',gr='light-dark(#2e9a70,#1d7d58)',dk='var(--ink)',rd='var(--red)',da='stroke-dasharray="24 16"';
+$('plan').innerHTML='<g id="pe"></g>';const planHTML=Q(-900,-325,900,650,'var(--panel)','var(--line)')+Q(0,-500,2000,1000,gr)+Q(-572,-70,572,140,W)+L('M0 0H2000','#fff',5,da)
++[50,150].map(x=>L(`M${x} -80V80`,rd,7)+Q(x-12,-100,24,24,dk)+Q(x-12,76,24,24,dk)).join('')
++L('M1000 -650V650',dk,22)+Q(965,-60,70,120,dk)+Q(-235,-695+0,0,0,dk)+L('M-235 -695H2235V695H-235Z','var(--blue)',5,da)
++[-55,55].map(y=>L(`M0 ${y}H2225`,'#ffd500',9)+Q(2212,y-18,30,36,dk)).join('')+T(1380,-85,'Lane lasers, 55 each side','').replace('var(--ink)','#fff')+Q(250,900,200,200,'var(--panel)',dk)+`<circle cx="350" cy="1000" r="43" fill="var(--red)"/>`+Q(-330,660,160,120,dk)+Q(2120,-300,80,600,'var(--soft)')
++[[60,-440],[1940,-440],[60,440],[1940,440]].map(p=>Q(p[0]-25,p[1]-25,50,50,'#fff','#000')).join('')
++D(0,2000,-770,'2,000 pad')+V(-500,500,2330,'1,000')+D(50,150,-160,'100').replace(/var\(--(soft|ink)\)/g,'#fff')+V(-650,650,-960,'1,300 between camera posts')
++T(-640,-240,'Ramp platform')+T(640,1015,'Balance tray')+T(-250,850,'Controller')+T(1230,-560,'Camera crossbar')+T(2120,-330,'Receivers')+T(1480,1180,'Plan view, rolling left to right','font-weight="800"')+T(1500,790,'Dashed blue: camera field of view');
+$('plan').insertAdjacentHTML('afterbegin',planHTML);
+const planEnd=x=>[-1,1].map(k=>Q(0,k*515-15,2000,30,'var(--soft)')+Q(x-25,k*515-25,50,50,dk)+L(`M${x} ${k*500}V${k*215}`,dk,16)+Q(x-15,k*200-15,30,30,dk)).join('')+L(`M${x} -190V190`,rd,7)+D(0,x,590,x.toLocaleString('en-US')+' to end beam, slides 600 to 1,900',480-x/2);
+const rx=(p)=>`${(p[0]*1000).toFixed(0)} ${(-p[1]*1000).toFixed(0)}`,prof=[];for(let i=0;i<=20;i++){const a=TH*i/20;prof.push([-RF*Math.sin(a),RF*(1-Math.cos(a))])}const px=-RF*Math.sin(TH)-(TOP-RF*(1-Math.cos(TH)))/Math.tan(TH);prof.push([px,TOP]);
+$('side').innerHTML=Q(-900,0,2900,30,'var(--soft)')+Q(0,-7,2000,14,gr)+[-820,-60,60,1000,1940].map(x=>Q(x-20,30,40,40,dk)).join('')+L('M-1040 70H2480','var(--line)',6)
++L('M'+prof.map(rx).join('L'),W,34)+L(`M-470 -1200L-820 0`,W,20)+L('M1000 0V-1960',dk,22)+Q(940,-1960,120,50,dk)+L('M1000 -1900L-235 0M1000 -1900L2235 0','var(--blue)',5,da)
++L('M0 -43H2225','#d9a900',8)+Q(2212,-65,30,44,dk)+[50,150].map(x=>`<circle cx="${x}" cy="-43" r="13" fill="var(--red)"/>`).join('')+`<circle cx="650" cy="-43" r="43" fill="var(--blue)"/>`+Q(2120,-200,80,200,'var(--soft)')
++V(-1900,0,-900,'1,900 ramp (estimate)')+V(-1900,0,1180,'1,900 lens to pad')+D(0,1000,190,'1,000 to camera')+D(1000,2000,190,'1,000')+D(0,2000,290,'2,000 pad')
++T(330,-160,'Exit beams at 50 and 150')+T(1620,-330,'All beams at height 43')+T(-240,-700,'Foot radius 350','text-anchor="start"').replace('middle" fill','start" fill')+T(1480,-2080,'Side view','font-weight="800"')+'<g id="se"></g>';
+const sideEnd=x=>Q(x-10,-95,20,95,dk)+`<circle cx="${x}" cy="-43" r="13" fill="var(--red)"/>`+T(x,-185,'End beam');
+// ---- 3D
+function build(){const X=THREE,v=$('view'),r=new X.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.shadowMap.enabled=true;r.outputEncoding=X.sRGBEncoding;v.prepend(r.domElement);$('wait').remove();
+ const sc=new X.Scene(),cam=new X.PerspectiveCamera(38,1,.02,40),oc=new X.OrbitControls(cam,r.domElement);oc.maxPolarAngle=1.56;oc.minDistance=.3;oc.maxDistance=9;
+ sc.add(new X.HemisphereLight(0xffffff,0x9aa8a0,.75));const su=new X.DirectionalLight(0xffffff,.75);su.position.set(-2,5,3);su.target.position.set(.8,0,0);sc.add(su,su.target);su.castShadow=true;su.shadow.mapSize.set(2048,2048);Object.assign(su.shadow.camera,{left:-3,right:3,top:3,bottom:-3,far:12});su.shadow.bias=-.0006;
+ const M=(c,o={})=>new X.MeshStandardMaterial({color:new X.Color(c).convertSRGBToLinear(),roughness:.75,...o}),al=M(0x8d9995,{metalness:.35,roughness:.4}),bk=M(0x22292a),wd=M(0x5b3d29),gn=M(0x178a5d),wh=M(0xffffff),be=new X.MeshBasicMaterial({color:0xff2b36});
+ const add=(g,m,x,y,z)=>{const k=new X.Mesh(g,m);k.position.set(x,y,z);k.castShadow=k.receiveShadow=true;sc.add(k);return k},bx=(w,h,d,m,x,y,z)=>add(new X.BoxGeometry(w,h,d),m,x,y,z);
+ const fl=new X.Mesh(new X.PlaneGeometry(30,30),new X.ShadowMaterial({opacity:.22}));fl.rotation.x=-Math.PI/2;fl.position.y=-.07;fl.receiveShadow=true;sc.add(fl);
+ bx(2,.025,1,al,1,-.0195,0);bx(2,.007,1,gn,1,-.0035,0);bx(.9,.025,.65,M(0xb9a68c),-.45,-.0195,0);
+ for(const x of[.06,1,1.94])for(const z of[-.44,.44])add(new X.CylinderGeometry(.022,.028,.04,20),bk,x,-.05,z);for(const x of[-.84,-.06])for(const z of[-.28,.28])add(new X.CylinderGeometry(.022,.028,.04,20),bk,x,-.05,z);
+ bx(2,.001,.006,wh,1,.0005,0).castShadow=false;for(const x of[.06,1.94])for(const z of[-.44,.44]){bx(.06,.001,.06,wh,x,.0006,z);bx(.032,.001,.032,bk,x,.0014,z)}
+ // ramp: extruded channel
+ const pf=(a,b,z0,z1,o0,o1,m)=>{const sh=new X.Shape(),I=[],O=[];for(let i=0;i<=30;i++){const s=a+(b-a)*i/30;const q=s<RF*TH?[-RF*Math.sin(s/RF),RF-RF*Math.cos(s/RF),s/RF]:[-RF*Math.sin(TH)-(s-RF*TH)*Math.cos(TH),RF-RF*Math.cos(TH)+(s-RF*TH)*Math.sin(TH),TH];const n=[Math.sin(q[2]),Math.cos(q[2])];I.push([q[0]+n[0]*o0,q[1]+n[1]*o0]);O.push([q[0]+n[0]*o1,q[1]+n[1]*o1])}
+  [...I,...O.reverse()].forEach((p,i)=>i?sh.lineTo(...p):sh.moveTo(...p));const k=new X.Mesh(new X.ExtrudeGeometry(sh,{depth:z1-z0,bevelEnabled:false}),m);k.position.z=z0;k.castShadow=k.receiveShadow=true;sc.add(k)};
+ const LEN=RF*TH+(TOP-RF*(1-Math.cos(TH)))/Math.sin(TH),J=LEN*.68,cl=M(0xbfe0ee,{transparent:true,opacity:.42,roughness:.15});
+ pf(0,J,-.07,.07,-.012,0,wd);pf(J,LEN,-.07,.07,-.012,0,cl);for(const z of[-.07,.05]){pf(0,J,z,z+.02,0,.06,wd);pf(J,LEN,z,z+.02,0,.06,wd)}
+ const rod=(a,b,q,m)=>{const A=new X.Vector3(...a),B=new X.Vector3(...b),k=add(new X.CylinderGeometry(q,q,A.distanceTo(B),14),m,0,0,0);k.position.copy(A).lerp(B,.5);k.quaternion.setFromUnitVectors(new X.Vector3(0,1,0),B.clone().sub(A).normalize());return k};
+ for(const z of[-1,1])rod([-.48,1.2,z*.06],[-.82,-.005,z*.24],.011,al);
+ const gate=(x,w,g=sc)=>{for(const z of[-1,1]){bx(.022,.075,.022,bk,x,.0375,z*w);}const l=rod([x,.043,-w],[x,.043,w],.005,be);l.castShadow=false};gate(.05,.09);gate(.15,.09);for(const z of[-.515,.515]){bx(2,.03,.03,al,1,-.018,z);for(let i=6;i<20;i++)bx(.003,.001,.02,bk,i/10,-.0022,z)}const eg=new X.Group();{const q=(w,h,d,m,x,y,z)=>{const k=new X.Mesh(new X.BoxGeometry(w,h,d),m);k.position.set(x,y,z);k.castShadow=true;eg.add(k)};for(const z of[-1,1]){q(.05,.02,.045,bk,0,.007,z*.515);q(.02,.09,.02,al,0,.05,z*.515);q(.02,.012,.315,al,0,.09,z*.36);q(.022,.075,.022,bk,0,.0585,z*.2)}q(.01,.01,.4,be,0,.043,0)}sc.add(eg);for(const x of[.05,.15])bx(.006,.001,1,wh,x,.0005,0).castShadow=false;
+ const clip=new X.Group();{const q=(w,h,d,m,x,y,z)=>{const k=new X.Mesh(new X.BoxGeometry(w,h,d),m);k.position.set(x,y,z);clip.add(k)};for(const z of[-.082,.082])q(.03,.075,.018,bk,0,.02,z);q(.004,.004,.15,be,0,.028,0)}sc.add(clip);
+ for(const z of[-.65,.65]){rod([1,-.07,z],[1,1.96,z],.016,al);bx(.4,.02,.05,al,1,-.06,z)}rod([1,1.96,-.65],[1,1.96,.65],.016,al);bx(.16,.012,.08,bk,1,1.92,0);add(new X.CylinderGeometry(.012,.012,.01,20),M(0x3d5cff),1,1.91,0);
+ const hx=CAM*Math.tan(33*Math.PI/180),hz=hx*9/16,fv=new X.Group(),fp=[[1-hx,-hz],[1+hx,-hz],[1+hx,hz],[1-hx,hz]],lm=new X.LineBasicMaterial({color:0x2a57d6});fp.forEach((p,i)=>{const n=fp[(i+1)%4];fv.add(new X.Line(new X.BufferGeometry().setFromPoints([new X.Vector3(1,CAM,0),new X.Vector3(p[0],.002,p[1]),new X.Vector3(n[0],.002,n[1])]),lm))});sc.add(fv);
+ bx(.2,.012,.2,bk,.35,-.06,1);for(let i=0;i<3;i++){const a=i*2.094;bx(.02,.025,.02,al,.35+.06*Math.cos(a),-.042,1+.06*Math.sin(a))}add(new X.CylinderGeometry(.085,.085,.008,40),al,.35,-.025,1);const cup=add(new X.TorusGeometry(.028,.006,12,40),bk,.35,-.017,1);cup.rotation.x=Math.PI/2;add(new X.SphereGeometry(R,40,28),M(0xf4f4f0),.35,.02,1);
+ bx(.16,.05,.12,bk,-.25,-.045,.72);bx(.05,.004,.03,gn,-.25,-.018,.72);bx(.08,.2,.6,M(0x59666b,{roughness:1}),2.16,.03,0);const beams=[];for(const z of[-.055,.055]){const lb=rod([0,.043,z],[2.23,.043,z],.004,new X.MeshBasicMaterial({color:0xffd500}));lb.castShadow=false;beams.push(lb);const e=rod([.002,.043,z],[.033,.043,z],.005,al);bx(.012,.036,.008,bk,.018,.018,z);bx(.03,.05,.03,bk,2.225,.043,z)}
+ const cb=[[[-.17,-.06,.72],[.05,-.06,.6],[.05,-.06,.5],[.05,.004,.49],[.05,.004,.1]],[[-.17,-.065,.74],[1,-.065,.56],[1.9,-.065,.54]],[[-.2,-.065,.78],[.1,-.065,1],[.25,-.065,1]]];cb.forEach(c=>{const k=new X.Mesh(new X.TubeGeometry(new X.CatmullRomCurve3(c.map(p=>new X.Vector3(...p)),false,'catmullrom',.1),50,.004,6),bk);sc.add(k)});
+ const ball=c=>{const g=new X.Group(),m=new X.Mesh(new X.SphereGeometry(R,48,32),M(c,{roughness:.6}));m.castShadow=true;g.add(m);const dot=new X.Mesh(new X.SphereGeometry(.009,16,12),wh);g.add(dot);g.dot=dot;const seam=new X.Mesh(new X.TorusGeometry(R,.0012,8,60),bk);seam.rotation.y=Math.PI/2;g.add(seam);sc.add(g);return g},ba=ball(0xc8202b),bb=ball(0x1b46b8);ba.dot.position.z=.04;bb.dot.position.z=-.04;
+ let lines=[];const draw=()=>{r.render(sc,cam);tags()};let q=0;const ask=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;draw()})};
+ const tube=(p,c)=>{const pts=p.o.filter((_,i)=>i%25==0).map(a=>new X.Vector3(a[0],.004,Math.max(-.6,Math.min(.6,a[1]*ex))));const k=new X.Mesh(new X.TubeGeometry(new X.CatmullRomCurve3(pts),80,.005,6),new X.MeshBasicMaterial({color:c}));sc.add(k);return k};
+ const put=(g,p,t,t0)=>{if(t<t0){const s0=sAt(S.h),u=1-(t/t0)**2,w=ramp(s0*u);g.position.set(w[0],w[1],0);g.rotation.z=-(s0*(1-u))*S.f/R;return 0}const i=Math.min(p.o.length-1,Math.floor((t-t0)*1000)),a=p.o[i];g.position.set(a[0],R,Math.max(-.6,Math.min(.6,a[1]*ex)));g.rotation.z=-a[0]/R;return a[1]};const lit=y=>{beams[0].visible=y>-.012;beams[1].visible=y<.012};
+ const still=()=>{put(ba,A,0,1);bb.visible=false;};
+ function paths(){lines.forEach(l=>{sc.remove(l);l.geometry.dispose()});lines=[tube(A,0xe02531),tube(B,0x2f62ea)];[[A,0xe02531],[B,0x2f62ea]].forEach(([q,c])=>{const p=stray(q);if(!p)return;const k=new X.Mesh(new X.TorusGeometry(.03,.004,8,40),new X.MeshBasicMaterial({color:c}));k.rotation.x=Math.PI/2;k.position.set(p[0],.006,p[1]*ex);sc.add(k);lines.push(k)});const w=ramp(sAt(S.h));clip.position.set(w[0],w[1],0);clip.rotation.z=w[2]?-w[2]:0;P[1][1]=[w[0],w[1]+.04,.1];P[1][3]=[w[0],w[1],0];eg.position.x=S.e/1000;const pe=P[P.length-1];pe[1][0]=pe[3][0]=S.e/1000;if(!play){still();lit(0)}ask()}
+ const quiet=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ function go(){cancelAnimationFrame(play);const t0=2*sAt(S.h)/A.v0;if(quiet){bb.visible=true;put(ba,A,99,0);put(bb,B,99,0);return ask()}let st=0;bb.visible=false;const f=n=>{st=st||n;const t=(n-st)/1000*.6,e1=t0+A.o[A.o.length-1][2],e2=t0+B.o[B.o.length-1][2];let y=put(ba,A,t,t0);if(t>e1+.25){bb.visible=true;y=put(bb,B,t-e1-.25,t0)}lit(y);draw();play=t<e1+e2+.3?requestAnimationFrame(f):null};play=requestAnimationFrame(f)}
+ const tg=P.map((p,i)=>{const b=document.createElement('button');b.className='tag';b.innerHTML=`${i+1}<i> ${p[0]}</i>`;b.setAttribute('aria-label',p[0]);b.onclick=()=>{sel=sel===i?-1:i;info();if(sel>=0){const t=new X.Vector3(...p[3]),dir=cam.position.clone().sub(oc.target).normalize();fly(t.clone().addScaledVector(dir,p[4]*(v.clientWidth<600?1.5:1)),t)}ask()};v.append(b);return b});
+ const vv=new X.Vector3();function tags(){const w=v.clientWidth,h=v.clientHeight,used=[];const bh=v.querySelector('.bar').offsetHeight+16;P.forEach((p,i)=>{vv.set(...p[1]).project(cam);const b=tg[i];b.setAttribute('aria-pressed',sel===i);const W=b.offsetWidth,H=b.offsetHeight;let x=(vv.x+1)/2*w-W/2,y=(1-vv.y)/2*h-H-6;const on=vv.z<1&&x>-W/2&&x<w-W/2&&y>-20&&y<h-bh;b.style.visibility=on?'visible':'hidden';if(!on)return;x=Math.max(4,Math.min(w-W-4,x));y=Math.max(4,Math.min(h-bh-H,y));for(let k=0;k<6;k++){const o=used.find(u=>x<u[0]+u[2]+4&&x+W+4>u[0]&&y<u[1]+H+3&&y+H+3>u[1]);if(!o)break;y=o[1]-H-4}used.push([x,y,W]);b.style.transform=`translate(${x}px,${y}px)`})}
+ function fly(pos,t){if(quiet){cam.position.copy(pos);oc.target.copy(t);oc.update();return ask()}const a=cam.position.clone(),b=oc.target.clone(),n=performance.now();const f=()=>{const k=Math.min(1,(performance.now()-n)/500),e=k*k*(3-2*k);cam.position.lerpVectors(a,pos,e);oc.target.lerpVectors(b,t,e);oc.update();draw();k<1&&requestAnimationFrame(f)};f()}
+ const V3=(...a)=>new X.Vector3(...a),far=()=>Math.max(1,1.45/cam.aspect);
+ const home=()=>[V3(.75,.75,0).add(V3(1.9,1.45,3.5).multiplyScalar(far())),V3(.75,.75,0)];
+ $('v3').onclick=()=>fly(...home());$('vt').onclick=()=>fly(V3(.7,5.2*far(),.21),V3(.7,0,.2));$('vs').onclick=()=>fly(V3(.7,.95,4.6*far()),V3(.7,.9,0));$('vc').onclick=()=>fly(V3(1,CAM-.02,.001),V3(1,0,0));
+ $('fov').onclick=e=>{fv.visible=!fv.visible;e.target.setAttribute('aria-pressed',fv.visible);ask()};
+ oc.addEventListener('change',ask);let first=1;const size=new ResizeObserver(()=>{const w=v.clientWidth,h=v.clientHeight;r.setSize(w,h,false);r.domElement.style.width=w+'px';r.domElement.style.height=h+'px';cam.aspect=w/h;cam.updateProjectionMatrix();if(first){first=0;const[p,t]=home();cam.position.copy(p);oc.target.copy(t);oc.update()}ask()});three={paths,go};size.observe(v)}
+info();calc();try{build();calc()}catch(e){console.error(e);const w=$('wait');if(w)w.textContent='The 3D view could not start in this browser. The dimensioned drawings below still apply.'}
+document.querySelectorAll('.pre button').forEach(b=>b.onclick=()=>{const f=+$('s').value/100,q=(5+2*f)/7,K=(1-q*q)/(2*MS*G)+q*q/(2*MR*G);$('h').value=(+b.dataset.t/K*(1+.4*f*f)/(2*G)).toFixed(2);$('h').dispatchEvent(new Event('input',{bubbles:true}))});
+for(const i of['h','d','a','f','s','e'])$(i).addEventListener('input',()=>{cancelAnimationFrame(play);play=null;calc()});
+$('roll').onclick=()=>three&&three.go();$('ex').onclick=e=>{ex=ex>1?1:10;e.target.textContent=ex>1?'Sideways paths drawn 10× larger':'Sideways paths at true scale';e.target.setAttribute('aria-pressed',ex>1);calc()};
+}
+</script>
+<script type="module">const h=self.claude?.hot,ids=['h','d','a','f','s','e'],g=i=>document.getElementById(i);addEventListener('input',()=>h?.snapshot(()=>ids.map(i=>g(i).value)));h?.ready?.(d=>{if(Array.isArray(d))d.forEach((v,i)=>{g(ids[i]).value=v;g(ids[i]).dispatchEvent(new Event('input',{bubbles:true}))})})</script>
+</body></html>

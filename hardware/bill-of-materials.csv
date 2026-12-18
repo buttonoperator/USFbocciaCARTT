@@ -1,0 +1,32 @@
+Item,Qty,Unit cost (USD),Line total (USD),Price basis,Group,Ref,Specification,Source
+Raspberry Pi Pico H,1,5.00,5.00,Listed,Electronics,U1,"Controller, headers fitted",https://www.adafruit.com/product/5525
+"IR break-beam pair, 5 mm",4,5.95,23.80,Listed,Electronics,BB1 to BB4,"Start, two exit, end. About 500 mm range",https://www.adafruit.com/products/2168
+"Lane laser, 650 nm, 1 mW",2,33.49,66.98,Listed,Electronics,"LD1, LD2","Quarton VLM-650-01 LPT, 10.4 mm diameter, 2.6 to 5 V, 40 mA. Confirm Class 2 on the datasheet before ordering",https://www.digikey.com/en/products/detail/quarton-inc/VLM-650-01%20LPT/VLM-650-01-LPT-ND/1010451
+Photodiode BPW34,2,1.05,2.10,Listed,Electronics,"PD1, PD2",Lane laser receivers,https://www.jameco.com/webapp/wcs/stores/servlet/Product_10001_10001_1621132_-1
+"Comparator LM393N, DIP-8",1,0.61,0.61,Listed,Electronics,U2,Turns both photodiode signals into on/off,https://www.lcsc.com/product-detail/C2873040.html
+"Load cell, 500 g (TAL221)",3,15.50,46.50,Listed,Electronics,LC1 to LC3,Balance tray,https://www.sparkfun.com/mini-load-cell-500g-straight-bar-tal221.html
+Load cell amplifier HX711,3,11.50,34.50,Listed,Electronics,U3 to U5,Board with separate VCC and VDD pins,https://www.sparkfun.com/sparkfun-load-cell-amplifier-hx711.html
+"Resistors, capacitors, white LED",1,8.00,8.00,Estimate,Electronics,"R, C, LED1","4.7k x6, 10k x2, 220k x2, 330 ohm x1, 0.1 uF x4, 100 uF x1, 5 mm white LED x1",
+"Trimmer, 10k",2,1.50,3.00,Estimate,Electronics,"RV1, RV2","Multi-turn, sets each lane laser threshold",
+Arm button and laser switch,1,4.00,4.00,Estimate,Electronics,"SW1, SW2","One push button, one on/off switch",
+Prototype board and screw terminals,1,14.00,14.00,Estimate,Electronics,,Main board plus a small lane receiver board,
+"Multi-core cable, 24 AWG",15,1.20,18.00,Estimate,Electronics,,Sold by the meter. Shielded for the balance tray,
+Enclosure,1,12.00,12.00,Estimate,Electronics,,About 160 x 120 x 50 mm,
+"USB cable, micro-B, 2 m",1,6.00,6.00,Estimate,Electronics,,"Must carry data, not charge only",
+"Taraflex Sport M Plus, 7 mm",21.5,16.32,350.88,Quote needed,Test surface,,"2 m x 1 m = 21.5 sq ft. Price is a Gerflor contract rate under 2,000 sq ft; a small cut may cost more. Match the court the athletes use",https://files.sourcewell.org/public/Shared%20Documents/Solicitations/10502/00004322/Additional%20Documents/031022-GER%20-%20Price%20Information%20(Gerflor).pdf
+"Plywood, 18 mm, 4 x 8 ft",2,55.00,110.00,Estimate,Structure and tools,,Pad base and ramp platform,
+Base stiffeners and fasteners,1,35.00,35.00,Estimate,Structure and tools,,Keeps the 2 m base flat,
+Leveling feet,10,2.50,25.00,Estimate,Structure and tools,,"6 under the pad, 4 under the ramp platform",
+"Camera frame, aluminum",1,70.00,70.00,Estimate,Structure and tools,,"Two 2 m posts, 1.3 m crossbar, feet",
+Phone clamp,1,15.00,15.00,Estimate,Structure and tools,,"Lens 1,900 mm above the pad",
+Adjustable laser mount,2,20.00,40.00,Estimate,Structure and tools,,Fine adjustment side to side and up and down,
+"3D printing filament, 1 kg",1,20.00,20.00,Estimate,Structure and tools,,"Beam posts, exit gate bracket, receiver housings, ball cup",
+Foam backstop,1,15.00,15.00,Estimate,Structure and tools,,600 x 200 x 80 mm with two 10 mm holes,
+"Digital level, Klein 935DAG",1,30.59,30.59,Listed,Structure and tools,,"0.05 degree steps, accurate to 0.1 degree",https://www.zoro.com/klein-tools-digital-angle-gauge-and-level-935dag/i/G0292967/
+Calibration board and corner markers,1,10.00,10.00,Estimate,Structure and tools,,Printed checkerboard on a rigid backing,
+"Calibration weight, 200 g",1,10.00,10.00,Estimate,Structure and tools,,For the load cells,
+Phone with 240 fps video,1,0.00,0.00,On hand,Structure and tools,,Confirm which phone will be used,
+Laptop,1,0.00,0.00,On hand,Electronics,,Logging and video analysis,
+Ramp and boccia balls,1,0.00,0.00,On hand,Structure and tools,,Confirm a loan from the athletes,
+"Side rail, 20 x 20 mm aluminum, 2 m",2,20.00,40.00,Estimate,Structure and tools,,One along each pad edge. Carries the sliding end beam,
+End beam carriage set,1,25.00,25.00,Estimate,Structure and tools,,"Two slides with arms, locking pins every 100 mm, scale tape, cable plug",
